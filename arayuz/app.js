@@ -64,9 +64,10 @@ $("sorgu").addEventListener("input", () => {
     denetim = new AbortController();
     try {
       const s = await istek("hizli-kontrol", { method: "POST", govde: { sorgu }, signal: denetim.signal });
-      const oran = `Saldırı olasılığı ${olasilikYaz(s.saldiri_olasiligi)}`;
-      if (s.supheli) anlikGoster("tehlike", "Dikkat: SQL Injection şüphesi", oran);
-      else if (s.unsurlar.length) anlikGoster("uyari", "Şüpheli unsur var: " + s.unsurlar.join(", "), "Model henüz saldırı demiyor. " + oran);
+      const oran = `Modelin verdiği saldırı olasılığı ${olasilikYaz(s.saldiri_olasiligi)}`;
+      if (s.supheli) anlikGoster("tehlike", "Dikkat: SQL Injection şüphesi",
+        (s.karar_kaynagi === "kural" ? `Bilinen saldırı kalıbı: ${s.guclu_kaliplar.join(", ")}. ` : "") + oran);
+      else if (s.unsurlar.length) anlikGoster("uyari", "Şüpheli unsur var: " + s.unsurlar.join(", "), "Şimdilik saldırı sayılmıyor. " + oran);
       else anlikGoster("temiz", "Şu an tehlike görünmüyor", oran);
     } catch (h) {
       if (h.name !== "AbortError") anlikGoster("bos", "Anlık değerlendirme yapılamadı", h.message);
@@ -89,6 +90,11 @@ $("form").addEventListener("submit", async (o) => {
 
 /* ---- 2. Analiz Sonuç ---- */
 const SEVIYELER = ["Yok", "Düşük", "Orta", "Yüksek", "Kritik"];
+const KAYNAK = {
+  "model": "Kararı model verdi.",
+  "kural": "Kararı bilinen saldırı kalıbı verdi.",
+  "model ve kural": "Model ve bilinen saldırı kalıbı aynı sonuca vardı.",
+};
 const rozet = (seviye) => el("span", { sinif: "rozet s-" + seviye, metin: seviye });
 
 function sonucuGoster(s) {
@@ -97,12 +103,14 @@ function sonucuGoster(s) {
   $("karar").className = "karar " + (s.saldiri ? "var" : s.unsurlar.length ? "uyari" : "yok");
   $("karar").replaceChildren(
     s.saldiri ? "SQL Injection saldırısı tespit edildi" : "SQL Injection tespit edilmedi",
-    el("small", { metin: s.saldiri ? "Bu girdi veritabanına ulaşmadan engellenmeli."
+    el("small", { metin: s.saldiri ? KAYNAK[s.karar_kaynagi] + " Bu girdi veritabanına ulaşmadan engellenmeli."
       : s.unsurlar.length ? "Model bu girdiyi normal buluyor, ancak aşağıdaki unsurlara dikkat edin."
       : "Model bu girdiyi normal buluyor." }));
   $("guven").textContent = olasilikYaz(s.guven);
   $("guven-cubuk").style.width = 100 * s.guven + "%";
-  $("guven-not").textContent = `"${s.saldiri ? "Saldırı" : "Normal"}" kararına duyulan güven.`;
+  $("guven-not").textContent = s.karar_kaynagi === "kural"
+    ? `Model tek başına bu girdiyi kaçırırdı. Kararı bilinen saldırı kalıbı verdi: ${s.guclu_kaliplar.join(", ")}.`
+    : `"${s.saldiri ? "Saldırı" : "Normal"}" kararına duyulan güven.`;
   $("tehlike").replaceChildren(rozet(s.tehlike));
   $("seviyeler").replaceChildren(...SEVIYELER.map((a) =>
     el("li", { metin: a, sinif: "s-" + a + (a === s.tehlike ? " secili" : "") })));
@@ -208,7 +216,7 @@ function gecmisiGoster() {
     el("thead", {}, el("tr", {}, ...["Zaman", "Sorgu", "Sonuç", "Güven", "Tehlike"].map((b) => el("th", { metin: b })))),
     el("tbody", {}, ...(uyan.length ? uyan.map((k) => el("tr", {},
       el("td", { metin: new Date(k.zaman).toLocaleString("tr") }), el("td", { metin: k.sorgu }),
-      el("td", { metin: k.saldiri ? "Saldırı" : "Normal" }), el("td", { metin: olasilikYaz(k.guven) }), el("td", {}, rozet(k.tehlike)))) :
+      el("td", { metin: (k.saldiri ? "Saldırı" : "Normal") + (k.karar_kaynagi === "kural" ? " (kural)" : "") }), el("td", { metin: olasilikYaz(k.guven) }), el("td", {}, rozet(k.tehlike)))) :
       [el("tr", {}, el("td", { colspan: 5, metin: gecmis.length ? "Aramaya uyan kayıt yok." : "Henüz analiz yapılmadı." }))])));
 }
 $("ara").addEventListener("input", gecmisiGoster);

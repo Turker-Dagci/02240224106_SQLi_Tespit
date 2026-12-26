@@ -2,12 +2,13 @@
 
 Bir metnin SQL Injection saldırısı içerip içermediğini makine öğrenmesiyle tahmin eden web uygulaması.
 Dört algoritma karşılaştırıldı; en iyisi FastAPI servisi ve dört ekranlı web arayüzüyle sunuluyor.
+Kararı model verir; modelin kaçırabildiği bilinen saldırı kalıpları (ör. `1; DROP TABLE users`) kurallarla tamamlanır.
 Girilen metin yalnızca incelenir, hiçbir veritabanında çalıştırılmaz. Uygulama yalnızca `localhost` üzerinde çalışır.
 
 | Ekran | Ne yapar |
 |---|---|
 | Girdi Analiz | Yazarken anlık kontrol ve görsel uyarı, tam analizi başlatma |
-| Analiz Sonuç | Karar, güven, tehlike seviyesi, şüpheli unsurlar |
+| Analiz Sonuç | Karar ve onu kimin verdiği, güven, tehlike seviyesi, şüpheli unsurlar |
 | Model Performans Paneli | Dört modelin tablo ve grafikle karşılaştırması, seçilme nedeni |
 | Analiz Geçmişi | Arama, sonuç türüne göre filtre, geçmişi temizleme |
 

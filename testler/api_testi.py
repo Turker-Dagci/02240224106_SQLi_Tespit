@@ -9,6 +9,19 @@ from sunucu import test_sunucusu
 
 sys.stdout.reconfigure(encoding="utf-8")
 
+# (metin, saldırı mı, kararı veren, tehlike)
+KARARLAR = [
+    ("1; DROP TABLE users", True, "kural", "Kritik"),
+    ("1 UNION SELECT kullanici, parola FROM uyeler", True, "kural", "Yüksek"),
+    ("SELECT * FROM users WHERE id = 1 OR 1=1", True, "kural", "Yüksek"),
+    ("' OR '1'='1", True, "model ve kural", "Yüksek"),
+    ("admin'--", True, "model", "Orta"),
+    ("SELECT ad FROM a UNION SELECT ad FROM b", False, "model", "Orta"),
+    ("SELECT * FROM users WHERE id = 5", False, "model", "Yok"),
+    ("O'Brien", False, "model", "Yok"),
+    ("siyah and beyaz", False, "model", "Yok"),
+]
+
 
 def istek(yontem, uc, govde=None):
     veri = None if govde is None else json.dumps(govde).encode()
@@ -47,11 +60,20 @@ with test_sunucusu() as ADRES:
 
     kod, h = istek("POST", "hizli-kontrol", {"sorgu": "admin'--"})
     kontrol("Hızlı kontrol", h["supheli"] and "etkili_parcalar" not in h, h)
+    kod, h = istek("POST", "hizli-kontrol", {"sorgu": "1; DROP TABLE users"})
+    kontrol("Hızlı kontrol: modelin kaçırdığını kural yakalıyor",
+            h["supheli"] and h["karar_kaynagi"] == "kural" and h["saldiri_olasiligi"] < 0.5, h)
     gecmis = [k["sorgu"] for k in istek("GET", "gecmis")[1]]
     kontrol("Hızlı kontrol geçmişe yazılmıyor, en yeni kayıt başta", gecmis == [normal, "' OR 1=1 --"], gecmis)
 
     kodlar = [istek("POST", "analiz", g)[0] for g in ({"sorgu": ""}, {"sorgu": "   "}, {}, {"sorgu": "a" * 5001})]
     kontrol("Boş, boşluk, eksik ve 5.001 karakterlik girdi reddediliyor", kodlar == [422] * 4, kodlar)
+
+    for metin, saldiri, kaynak, tehlike in KARARLAR:
+        c = istek("POST", "analiz", {"sorgu": metin})[1]
+        kontrol("Karar ve kaynağı", (c["saldiri"], c["karar_kaynagi"], c["tehlike"]) == (saldiri, kaynak, tehlike),
+                f"{metin} -> {'saldırı' if c['saldiri'] else 'normal'}, {c['karar_kaynagi']}, "
+                f"olasılık {c['saldiri_olasiligi']}, tehlike {c['tehlike']}")
 
     kod, m = istek("GET", "modeller")
     kontrol("Model metrikleri", len(m["modeller"]) == 4, [(x["model"], round(x["f1"], 4)) for x in m["modeller"]])

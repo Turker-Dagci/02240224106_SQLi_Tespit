@@ -43,6 +43,11 @@ _KALIPLAR = [
      r"\bcha?r\s*\(\s*\d+\s*\)|\b0x[0-9a-f]{4,}"),
 ]
 KALIPLAR = [(ad, acik, sev, re.compile(k, re.I | re.S)) for ad, acik, sev, k in _KALIPLAR]
+# Tek başına saldırı kararı verdiren kalıplar: model eğitim verisinde az örneği olan bilinen saldırıları kaçırabiliyor.
+GUCLU_KALIPLAR = {"Yıkıcı komut", "Sistem komutu veya dosya erişimi", "UNION SELECT", "Zaman gecikmesi",
+                  "Her zaman doğru koşul"}
+# Baştan sona yazılmış bir SELECT sorgusunda UNION olağandır; orada tek başına saldırı saydırmaz.
+_TAM_SORGU = re.compile(r"[\s(]*(?:select|with)\b", re.I)
 _PARCA = re.compile(r"\w+|--|/\*|\*/|\|\||[^\w\s]")
 
 
@@ -89,25 +94,44 @@ class Analizci:
                 sonuc.append({"ad": ad, "aciklama": aciklama, "seviye": seviye, "bulunan": bulunan[:5]})
         return sonuc
 
-    def analiz_et(self, metin):
+    @staticmethod
+    def guclu_kaliplar(metin, unsurlar):
+        """Bulunan unsurlardan, model normal dese de saldırı kararı verdirenlerin adları."""
+        tam_sorgu = _TAM_SORGU.match(metin)
+        return [u["ad"] for u in unsurlar
+                if u["ad"] in GUCLU_KALIPLAR and not (tam_sorgu and u["ad"] == "UNION SELECT")]
+
+    def karar(self, metin):
+        """Model ya da güçlü bir kalıp saldırı diyorsa karar saldırıdır; kararı kimin verdiği ayrıca döner."""
         olasilik = self.olasilik(metin)
-        saldiri = olasilik >= ESIK
         unsurlar = self.unsurlar(metin)
+        guclu = self.guclu_kaliplar(metin, unsurlar)
+        model = olasilik >= ESIK
+        kaynak = "model ve kural" if model and guclu else "kural" if guclu else "model"
+        return {"saldiri": model or bool(guclu), "karar_kaynagi": kaynak, "guclu_kaliplar": guclu,
+                "olasilik": olasilik, "unsurlar": unsurlar}
+
+    def analiz_et(self, metin):
+        k = self.karar(metin)
+        saldiri, olasilik, unsurlar = k["saldiri"], k["olasilik"], k["unsurlar"]
         return {
             "saldiri": saldiri,
+            "karar_kaynagi": k["karar_kaynagi"],
+            "guclu_kaliplar": k["guclu_kaliplar"],
+            # Modelin verilen karara güveni; kararı yalnızca kural verdiyse 0,5'in altında kalır.
             "guven": round(olasilik if saldiri else 1 - olasilik, 4),
             "saldiri_olasiligi": round(olasilik, 4),
             "tehlike": self._tehlike(saldiri, unsurlar),
             "unsurlar": unsurlar,
-            "etkili_parcalar": self._etkiler(metin, olasilik) if saldiri else [],
+            "etkili_parcalar": self._etkiler(metin, olasilik) if olasilik >= ESIK else [],
         }
 
     @staticmethod
     def _tehlike(saldiri, unsurlar):
-        """Var/yok kararı modelindir; seviye, bulunan en ağır unsura göre belirlenir.
+        """Seviye, bulunan en ağır unsura göre belirlenir.
 
-        Model "normal" dese de yüksek ya da kritik bir unsur varsa seviye Orta olur: eğitim
-        verisinde az örneği olan saldırılar gözden kaçmasın.
+        Karar "normal" olsa da yüksek ya da kritik bir unsur varsa seviye Orta olur: karar
+        verdirmeyen kalıplar da gözden kaçmasın.
         """
         en_agir = max((u["seviye"] for u in unsurlar), key=SEVIYELER.index, default=None)
         if saldiri:

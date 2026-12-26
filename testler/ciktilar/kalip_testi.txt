@@ -1,13 +1,14 @@
-   0.88 ms | Yıkıcı komut
-   0.14 ms | Sistem komutu veya dosya erişimi
+   0.43 ms | Yıkıcı komut
+   0.15 ms | Sistem komutu veya dosya erişimi
    0.10 ms | UNION SELECT
-   0.89 ms | Sistem tablosu
-   0.25 ms | Hata tabanlı işlev
-   0.41 ms | Arka arkaya komut
-   0.18 ms | Zaman gecikmesi
-   0.55 ms | Her zaman doğru koşul
-   0.18 ms | Tırnaktan kaçış
-   0.56 ms | Yorum işareti
-   0.30 ms | Kodlanmış değer
-11 kalıp x 22 girdi, en yavaş 0.89 ms
+   0.85 ms | Sistem tablosu
+   0.13 ms | Hata tabanlı işlev
+   0.35 ms | Arka arkaya komut
+   0.19 ms | Zaman gecikmesi
+   0.68 ms | Her zaman doğru koşul
+   0.19 ms | Tırnaktan kaçış
+   0.57 ms | Yorum işareti
+   0.15 ms | Kodlanmış değer
+   0.11 ms | Karar kuralı
+11 kalıp x 22 girdi, en yavaş 0.85 ms
 KALIP TESTİ TAMAM

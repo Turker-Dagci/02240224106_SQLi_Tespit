@@ -12,7 +12,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, StringConstraints
 
 from arkauc.gecmis import Gecmis
-from sqli.analiz import ESIK, Analizci
+from sqli.analiz import Analizci
 
 KOK = Path(__file__).resolve().parent.parent
 GECMIS_YOLU = KOK / "veri" / "gecmis.jsonl"
@@ -41,24 +41,25 @@ def tam_analiz(girdi: Girdi, istek: Request):
         "sorgu": girdi.sorgu,
         **istek.app.state.analizci.analiz_et(girdi.sorgu),
     }
-    istek.app.state.gecmis.ekle({k: sonuc[k] for k in ("zaman", "sorgu", "saldiri", "guven", "tehlike")})
+    istek.app.state.gecmis.ekle({k: sonuc[k] for k in ("zaman", "sorgu", "saldiri", "karar_kaynagi", "guven", "tehlike")})
     return sonuc
 
 
 @app.post("/api/hizli-kontrol")
 def hizli_kontrol(girdi: Girdi, istek: Request):
-    """Yazarken kullanılan hafif kontrol: model olasılığı ve bulunan kalıpların adları.
+    """Yazarken kullanılan hafif kontrol: karar, model olasılığı ve bulunan kalıpların adları.
 
     Parça parça etki ölçümü yapılmaz, sonuç geçmişe yazılmaz.
     """
     bas = time.perf_counter()
     analizci = istek.app.state.analizci
-    olasilik = analizci.olasilik(girdi.sorgu)
-    unsurlar = [u["ad"] for u in analizci.unsurlar(girdi.sorgu)]
+    k = analizci.karar(girdi.sorgu)
     return {
-        "supheli": olasilik >= ESIK,
-        "saldiri_olasiligi": round(olasilik, 4),
-        "unsurlar": unsurlar,
+        "supheli": k["saldiri"],
+        "karar_kaynagi": k["karar_kaynagi"],
+        "guclu_kaliplar": k["guclu_kaliplar"],
+        "saldiri_olasiligi": round(k["olasilik"], 4),
+        "unsurlar": [u["ad"] for u in k["unsurlar"]],
         "sure_ms": round(1000 * (time.perf_counter() - bas), 2),
     }
 

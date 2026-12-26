@@ -55,7 +55,10 @@ with test_sunucusu() as adres, sync_playwright() as p:
     kontrol("Boş girdide analiz düğmesi kapalı", s.is_disabled("#analiz-et"))
     yaz("SELECT ad, fiyat FROM urunler WHERE fiyat > 100", "temiz")
     goruntu("10_girdi_temiz", tam=False)
-    yaz("1; DROP TABLE users", "uyari")
+    yaz("SELECT ad FROM a UNION SELECT ad FROM b", "uyari")
+    yaz("1; DROP TABLE users", "tehlike")
+    kontrol("Kararı kural verince uyarıda kalıbın adı yazıyor",
+            "Yıkıcı komut" in s.inner_text("#anlik-metin"), s.inner_text("#anlik-metin"))
     yaz("' UNION SELECT kullanici, parola FROM uyeler --", "tehlike")
     titreme = s.evaluate("getComputedStyle(document.getElementById('anlik')).animationName")
     kontrol("Tehlikede kutu titriyor", titreme == "titre", titreme)
@@ -65,7 +68,8 @@ with test_sunucusu() as adres, sync_playwright() as p:
     SALDIRI, NORMAL = "SQL Injection saldırısı tespit edildi", "SQL Injection tespit edilmedi"
     ORNEKLER = [
         ("' UNION SELECT kullanici, parola FROM uyeler --", SALDIRI, "Yüksek", "12_sonuc_saldiri"),
-        ("1; DROP TABLE users", NORMAL, "Orta", "13_sonuc_uyari"),  # modelin bilinen hatası, sarı uyarı çıkar
+        ("1; DROP TABLE users", SALDIRI, "Kritik", "13_sonuc_kural"),  # model kaçırır, kural yakalar
+        ("SELECT ad FROM a UNION SELECT ad FROM b", NORMAL, "Orta", None),  # normal sorgu, yalnızca sarı uyarı
         ("Ankara'da hava nasıl?", NORMAL, "Yok", None),
         ("'; EXEC xp_cmdshell('dir'); --", SALDIRI, "Kritik", None),
         ("admin' OR '1'='1' --", SALDIRI, "Yüksek", None),
@@ -77,6 +81,9 @@ with test_sunucusu() as adres, sync_playwright() as p:
         kontrol("Analiz sonucu", sonuc[0] == karar and sonuc[2] == tehlike, f"{metin} -> {sonuc}")
         if ad:
             goruntu(ad)
+        if ad == "13_sonuc_kural":
+            kontrol("Kararı kuralın verdiği yazıyor", "bilinen saldırı kalıbı verdi" in s.inner_text("#karar")
+                    and "kaçırırdı" in s.inner_text("#guven-not"), s.inner_text("#guven-not"))
     kontrol("Girilen HTML çalışmıyor, metin olarak görünüyor", s.locator("#sorgu-isaretli img").count() == 0)
 
     # 3. Model Performans Paneli
@@ -91,16 +98,16 @@ with test_sunucusu() as adres, sync_playwright() as p:
     s.wait_for_function(f"document.querySelectorAll('#gecmis-tablo tbody tr').length === {len(ORNEKLER)}")
     kontrol("Bütün analizler listede", True, f"{satir.count()} kayıt")
     goruntu("15_gecmis")
-    s.fill("#ara", "union")
-    kontrol("Arama", satir.count() == 1, "'union' için 1 kayıt")
+    s.fill("#ara", "uyeler")
+    kontrol("Arama", satir.count() == 1, "'uyeler' için 1 kayıt")
     s.fill("#ara", "")
     s.select_option("#filtre", "1")
     saldiri = satir.count()
     s.select_option("#filtre", "0")
     normal = satir.count()
-    kontrol("Sonuç türüne göre filtre", (saldiri, normal) == (4, 3), f"saldırı {saldiri}, normal {normal}")
-    s.fill("#ara", "drop")
-    kontrol("Arama ve filtre birlikte", satir.count() == 1)
+    kontrol("Sonuç türüne göre filtre", (saldiri, normal) == (5, 3), f"saldırı {saldiri}, normal {normal}")
+    s.fill("#ara", "select")
+    kontrol("Arama ve filtre birlikte", satir.count() == 1, "normal kayıtlarda 'select'")
     goruntu("16_gecmis_filtre", tam=False)
     s.fill("#ara", "")
     s.select_option("#filtre", "")

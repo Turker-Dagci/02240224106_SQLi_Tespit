@@ -7,7 +7,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from sqli.analiz import KALIPLAR  # noqa: E402
+from sqli.analiz import KALIPLAR, Analizci  # noqa: E402
 
 sys.stdout.reconfigure(encoding="utf-8")
 SINIR_SN = 0.1
@@ -27,6 +27,14 @@ for ad, _, _, kalip in KALIPLAR:
         sureler.append(time.perf_counter() - bas)
     en_yavas = max(en_yavas, *sureler)
     print(f"{1000 * max(sureler):7.2f} ms | {ad}")
+sureler = []
+for girdi in GIRDILER + ["select" * 800, "(" * 5000, " (" * 2500]:
+    unsurlar = Analizci.unsurlar(girdi)
+    bas = time.perf_counter()
+    Analizci.guclu_kaliplar(girdi, unsurlar)
+    sureler.append(time.perf_counter() - bas)
+en_yavas = max(en_yavas, *sureler)
+print(f"{1000 * max(sureler):7.2f} ms | Karar kuralı")
 print(f"{len(KALIPLAR)} kalıp x {len(GIRDILER)} girdi, en yavaş {1000 * en_yavas:.2f} ms")
 assert en_yavas < SINIR_SN
 print("KALIP TESTİ TAMAM")

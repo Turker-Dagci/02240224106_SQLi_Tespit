@@ -1,10 +1,14 @@
 GEÇTİ | Boş girdide analiz düğmesi kapalı | 
 GEÇTİ | Yazarken uyarı: temiz | SELECT ad, fiyat FROM urunler WHERE fiyat > 100
-GEÇTİ | Yazarken uyarı: uyari | 1; DROP TABLE users
+GEÇTİ | Yazarken uyarı: uyari | SELECT ad FROM a UNION SELECT ad FROM b
+GEÇTİ | Yazarken uyarı: tehlike | 1; DROP TABLE users
+GEÇTİ | Kararı kural verince uyarıda kalıbın adı yazıyor | Bilinen saldırı kalıbı: Yıkıcı komut. Modelin verdiği saldırı olasılığı %28,1
 GEÇTİ | Yazarken uyarı: tehlike | ' UNION SELECT kullanici, parola FROM uyeler --
 GEÇTİ | Tehlikede kutu titriyor | titre
 GEÇTİ | Analiz sonucu | ' UNION SELECT kullanici, parola FROM uyeler -- -> ('SQL Injection saldırısı tespit edildi', '%83,7', 'Yüksek')
-GEÇTİ | Analiz sonucu | 1; DROP TABLE users -> ('SQL Injection tespit edilmedi', '%71,9', 'Orta')
+GEÇTİ | Analiz sonucu | 1; DROP TABLE users -> ('SQL Injection saldırısı tespit edildi', '%28,1', 'Kritik')
+GEÇTİ | Kararı kuralın verdiği yazıyor | Model tek başına bu girdiyi kaçırırdı. Kararı bilinen saldırı kalıbı verdi: Yıkıcı komut.
+GEÇTİ | Analiz sonucu | SELECT ad FROM a UNION SELECT ad FROM b -> ('SQL Injection tespit edilmedi', '>%99,9', 'Orta')
 GEÇTİ | Analiz sonucu | Ankara'da hava nasıl? -> ('SQL Injection tespit edilmedi', '%99,9', 'Yok')
 GEÇTİ | Analiz sonucu | '; EXEC xp_cmdshell('dir'); -- -> ('SQL Injection saldırısı tespit edildi', '>%99,9', 'Kritik')
 GEÇTİ | Analiz sonucu | admin' OR '1'='1' -- -> ('SQL Injection saldırısı tespit edildi', '>%99,9', 'Yüksek')
@@ -12,10 +16,10 @@ GEÇTİ | Analiz sonucu | 😀 1' OR 1=1 -- -> ('SQL Injection saldırısı tesp
 GEÇTİ | Analiz sonucu | <img src=x onerror=alert(1)> -> ('SQL Injection tespit edilmedi', '%99,9', 'Yok')
 GEÇTİ | Girilen HTML çalışmıyor, metin olarak görünüyor | 
 GEÇTİ | Dört model tabloda, grafik çizildi | 
-GEÇTİ | Bütün analizler listede | 7 kayıt
-GEÇTİ | Arama | 'union' için 1 kayıt
-GEÇTİ | Sonuç türüne göre filtre | saldırı 4, normal 3
-GEÇTİ | Arama ve filtre birlikte | 
+GEÇTİ | Bütün analizler listede | 8 kayıt
+GEÇTİ | Arama | 'uyeler' için 1 kayıt
+GEÇTİ | Sonuç türüne göre filtre | saldırı 5, normal 3
+GEÇTİ | Arama ve filtre birlikte | normal kayıtlarda 'select'
 GEÇTİ | Vazgeçince geçmiş duruyor | 
 GEÇTİ | Onaylayınca geçmiş tamamen siliniyor | 
 GEÇTİ | 375 piksel genişlikte taşma yok | girdi

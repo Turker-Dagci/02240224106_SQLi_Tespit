@@ -1,10 +1,20 @@
 GEÇTİ | Geçmiş başta boş | 
 GEÇTİ | Tam analiz: saldırı | güven 1.0, tehlike Yüksek, ['Her zaman doğru koşul', 'Tırnaktan kaçış', 'Yorum işareti']
 GEÇTİ | Tam analiz: normal metin | güven 0.9999
-GEÇTİ | Hızlı kontrol | {'supheli': True, 'saldiri_olasiligi': 0.9997, 'unsurlar': ['Tırnaktan kaçış', 'Yorum işareti'], 'sure_ms': 1.34}
+GEÇTİ | Hızlı kontrol | {'supheli': True, 'karar_kaynagi': 'model', 'guclu_kaliplar': [], 'saldiri_olasiligi': 0.9997, 'unsurlar': ['Tırnaktan kaçış', 'Yorum işareti'], 'sure_ms': 1.28}
+GEÇTİ | Hızlı kontrol: modelin kaçırdığını kural yakalıyor | {'supheli': True, 'karar_kaynagi': 'kural', 'guclu_kaliplar': ['Yıkıcı komut'], 'saldiri_olasiligi': 0.2814, 'unsurlar': ['Yıkıcı komut'], 'sure_ms': 1.34}
 GEÇTİ | Hızlı kontrol geçmişe yazılmıyor, en yeni kayıt başta | ['ali\u2028veli\nsatır 2', "' OR 1=1 --"]
 GEÇTİ | Boş, boşluk, eksik ve 5.001 karakterlik girdi reddediliyor | [422, 422, 422, 422]
+GEÇTİ | Karar ve kaynağı | 1; DROP TABLE users -> saldırı, kural, olasılık 0.2814, tehlike Kritik
+GEÇTİ | Karar ve kaynağı | 1 UNION SELECT kullanici, parola FROM uyeler -> saldırı, kural, olasılık 0.0091, tehlike Yüksek
+GEÇTİ | Karar ve kaynağı | SELECT * FROM users WHERE id = 1 OR 1=1 -> saldırı, kural, olasılık 0.2775, tehlike Yüksek
+GEÇTİ | Karar ve kaynağı | ' OR '1'='1 -> saldırı, model ve kural, olasılık 0.9987, tehlike Yüksek
+GEÇTİ | Karar ve kaynağı | admin'-- -> saldırı, model, olasılık 0.9997, tehlike Orta
+GEÇTİ | Karar ve kaynağı | SELECT ad FROM a UNION SELECT ad FROM b -> normal, model, olasılık 0.0, tehlike Orta
+GEÇTİ | Karar ve kaynağı | SELECT * FROM users WHERE id = 5 -> normal, model, olasılık 0.0, tehlike Yok
+GEÇTİ | Karar ve kaynağı | O'Brien -> normal, model, olasılık 0.0006, tehlike Yok
+GEÇTİ | Karar ve kaynağı | siyah and beyaz -> normal, model, olasılık 0.0649, tehlike Yok
 GEÇTİ | Model metrikleri | [('Doğrusal SVM', 0.9974), ('Rastgele Orman', 0.9968), ('Lojistik Regresyon', 0.9957), ('Naive Bayes', 0.9934)]
 GEÇTİ | Geçmişi temizleme | 
-Ortanca yanıt süresi (100 istek): hızlı kontrol 3.1 ms, tam analiz 5.8 ms
+Ortanca yanıt süresi (100 istek): hızlı kontrol 3.2 ms, tam analiz 5.9 ms
 API TESTİ TAMAM
