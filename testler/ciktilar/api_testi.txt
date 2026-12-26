@@ -1,0 +1,10 @@
+GEÇTİ | Geçmiş başta boş | 
+GEÇTİ | Tam analiz: saldırı | güven 1.0, tehlike Yüksek, ['Her zaman doğru koşul', 'Tırnaktan kaçış', 'Yorum işareti']
+GEÇTİ | Tam analiz: normal metin | güven 0.9999
+GEÇTİ | Hızlı kontrol | {'supheli': True, 'saldiri_olasiligi': 0.9997, 'unsurlar': ['Tırnaktan kaçış', 'Yorum işareti'], 'sure_ms': 1.34}
+GEÇTİ | Hızlı kontrol geçmişe yazılmıyor, en yeni kayıt başta | ['ali\u2028veli\nsatır 2', "' OR 1=1 --"]
+GEÇTİ | Boş, boşluk, eksik ve 5.001 karakterlik girdi reddediliyor | [422, 422, 422, 422]
+GEÇTİ | Model metrikleri | [('Doğrusal SVM', 0.9974), ('Rastgele Orman', 0.9968), ('Lojistik Regresyon', 0.9957), ('Naive Bayes', 0.9934)]
+GEÇTİ | Geçmişi temizleme | 
+Ortanca yanıt süresi (100 istek): hızlı kontrol 3.1 ms, tam analiz 5.8 ms
+API TESTİ TAMAM

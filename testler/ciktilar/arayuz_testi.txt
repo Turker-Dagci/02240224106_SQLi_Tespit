@@ -1,0 +1,26 @@
+GEÇTİ | Boş girdide analiz düğmesi kapalı | 
+GEÇTİ | Yazarken uyarı: temiz | SELECT ad, fiyat FROM urunler WHERE fiyat > 100
+GEÇTİ | Yazarken uyarı: uyari | 1; DROP TABLE users
+GEÇTİ | Yazarken uyarı: tehlike | ' UNION SELECT kullanici, parola FROM uyeler --
+GEÇTİ | Tehlikede kutu titriyor | titre
+GEÇTİ | Analiz sonucu | ' UNION SELECT kullanici, parola FROM uyeler -- -> ('SQL Injection saldırısı tespit edildi', '%83,7', 'Yüksek')
+GEÇTİ | Analiz sonucu | 1; DROP TABLE users -> ('SQL Injection tespit edilmedi', '%71,9', 'Orta')
+GEÇTİ | Analiz sonucu | Ankara'da hava nasıl? -> ('SQL Injection tespit edilmedi', '%99,9', 'Yok')
+GEÇTİ | Analiz sonucu | '; EXEC xp_cmdshell('dir'); -- -> ('SQL Injection saldırısı tespit edildi', '>%99,9', 'Kritik')
+GEÇTİ | Analiz sonucu | admin' OR '1'='1' -- -> ('SQL Injection saldırısı tespit edildi', '>%99,9', 'Yüksek')
+GEÇTİ | Analiz sonucu | 😀 1' OR 1=1 -- -> ('SQL Injection saldırısı tespit edildi', '>%99,9', 'Yüksek')
+GEÇTİ | Analiz sonucu | <img src=x onerror=alert(1)> -> ('SQL Injection tespit edilmedi', '%99,9', 'Yok')
+GEÇTİ | Girilen HTML çalışmıyor, metin olarak görünüyor | 
+GEÇTİ | Dört model tabloda, grafik çizildi | 
+GEÇTİ | Bütün analizler listede | 7 kayıt
+GEÇTİ | Arama | 'union' için 1 kayıt
+GEÇTİ | Sonuç türüne göre filtre | saldırı 4, normal 3
+GEÇTİ | Arama ve filtre birlikte | 
+GEÇTİ | Vazgeçince geçmiş duruyor | 
+GEÇTİ | Onaylayınca geçmiş tamamen siliniyor | 
+GEÇTİ | 375 piksel genişlikte taşma yok | girdi
+GEÇTİ | 375 piksel genişlikte taşma yok | sonuc
+GEÇTİ | 375 piksel genişlikte taşma yok | modeller
+GEÇTİ | 375 piksel genişlikte taşma yok | gecmis
+GEÇTİ | Tarayıcı konsolunda hata yok | []
+ARAYÜZ TESTİ TAMAM

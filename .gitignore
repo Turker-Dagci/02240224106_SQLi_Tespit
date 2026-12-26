@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+veri/ham/
+veri/gecmis.jsonl
+Odev_Yonergesi.pdf

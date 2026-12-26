@@ -1,0 +1,11 @@
+# Uygulama
+fastapi==0.168.5
+uvicorn==0.58.0
+scikit-learn==1.10.0
+numpy==2.5.5
+joblib==1.6.0
+# Notebook'lar
+pandas==3.1.2
+matplotlib==3.11.2
+ipykernel==7.4.0
+nbconvert==7.18.0
